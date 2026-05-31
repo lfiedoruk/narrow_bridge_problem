@@ -1,5 +1,13 @@
 # Waski most - projekt zaliczeniowy
 
+## Autorzy
+
+| Imię i nazwisko  |
+|------------------|
+| Lukasz Fiedoruk  |
+| Lukasz Reglinski |
+| Grzegorz Kurys   |
+
 ## Opis problemu
 
 Z miasta A do miasta B prowadzi droga, na ktorej znajduje sie waski most.
