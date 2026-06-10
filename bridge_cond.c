@@ -43,7 +43,7 @@ void cross(int id, int dir) {
         dst_city = &state.city_A;
     }
 
-    pthread_mutex_lock(&mutex);
+    if (pthread_mutex_lock(&mutex) != 0) die("pthread_mutex_lock");
 
     /* atomowo: wchodze do kolejki i pobieram bilet (decyduje o kolejnosci FIFO) */
     my_ticket = next_ticket;
@@ -55,7 +55,7 @@ void cross(int id, int dir) {
     /* spij dopoki most zajety albo to nie moja kolej.
      * pthread_cond_wait zwalnia mutex na czas spania i bierze go z powrotem */
     while (bridge_busy || my_ticket != serving_ticket) {
-        pthread_cond_wait(&cond, &mutex);
+        if (pthread_cond_wait(&cond, &mutex) != 0) die("pthread_cond_wait");
     }
 
     /* wjezdzam na most */
@@ -66,12 +66,12 @@ void cross(int id, int dir) {
     state.bridge_dir = dir;
     state_print(&state);
 
-    pthread_mutex_unlock(&mutex);
+    if (pthread_mutex_unlock(&mutex) != 0) die("pthread_mutex_unlock");
 
     /* sam przejazd bez trzymania mutexu, zeby inne watki mogly wchodzic do kolejki */
     random_sleep(100, 500);
 
-    pthread_mutex_lock(&mutex);
+    if (pthread_mutex_lock(&mutex) != 0) die("pthread_mutex_lock");
 
     /* zjezdzam z mostu */
     bridge_busy = 0;
@@ -82,9 +82,9 @@ void cross(int id, int dir) {
 
     /* budze wszystkich - ten z biletem == serving_ticket pojedzie,
      * pozostali w petli while wroca do snu */
-    pthread_cond_broadcast(&cond);
+    if (pthread_cond_broadcast(&cond) != 0) die("pthread_cond_broadcast");
 
-    pthread_mutex_unlock(&mutex);
+    if (pthread_mutex_unlock(&mutex) != 0) die("pthread_mutex_unlock");
 }
 
 void *car_thread(void *arg) {
@@ -133,7 +133,7 @@ int main(int argc, char *argv[]) {
     }
 
     for (i = 0; i < n; i++)
-        pthread_join(threads[i], NULL);
+        if (pthread_join(threads[i], NULL) != 0) die("pthread_join");
 
     return 0;
 }

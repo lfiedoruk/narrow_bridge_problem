@@ -34,36 +34,36 @@ void cross(int id, int dir) {
     }
 
     /* wchodze do kolejki przed mostem */
-    pthread_mutex_lock(&state_mutex);
+    if (pthread_mutex_lock(&state_mutex) != 0) die("pthread_mutex_lock");
     list_remove(src_city, id);
     list_push(src_q, id);
     state_print(&state);
-    pthread_mutex_unlock(&state_mutex);
+    if (pthread_mutex_unlock(&state_mutex) != 0) die("pthread_mutex_unlock");
 
     /* czekam na wolny most - blokuje az ktos zrobi sem_post */
-    sem_wait(&bridge_sem);
+    if (sem_wait(&bridge_sem) != 0) die("sem_wait");
 
     /* wjezdzam na most */
-    pthread_mutex_lock(&state_mutex);
+    if (pthread_mutex_lock(&state_mutex) != 0) die("pthread_mutex_lock");
     list_remove(src_q, id);
     state.bridge_car = id;
     state.bridge_dir = dir;
     state_print(&state);
-    pthread_mutex_unlock(&state_mutex);
+    if (pthread_mutex_unlock(&state_mutex) != 0) die("pthread_mutex_unlock");
 
     /* przejazd zajmuje chwile */
     random_sleep(100, 500);
 
     /* zjezdzam z mostu - najpierw aktualizacja stanu, potem dopiero
      * sem_post, zeby kolejny watek nie zobaczyl "dwoch samochodow" */
-    pthread_mutex_lock(&state_mutex);
+    if (pthread_mutex_lock(&state_mutex) != 0) die("pthread_mutex_lock");
     state.bridge_car = -1;
     state.bridge_dir = DIR_NONE;
     list_push(dst_city, id);
     state_print(&state);
-    pthread_mutex_unlock(&state_mutex);
+    if (pthread_mutex_unlock(&state_mutex) != 0) die("pthread_mutex_unlock");
 
-    sem_post(&bridge_sem);
+    if (sem_post(&bridge_sem) != 0) die("sem_post");
 }
 
 void *car_thread(void *arg) {
@@ -100,7 +100,7 @@ int main(int argc, char *argv[]) {
     total_cars = n;
     srand(time(NULL));
     state_init(&state, n);
-    sem_init(&bridge_sem, 0, 1);
+    if (sem_init(&bridge_sem, 0, 1) != 0) die("sem_init");
 
     state_print(&state);
 
@@ -113,7 +113,7 @@ int main(int argc, char *argv[]) {
     }
 
     for (i = 0; i < n; i++)
-        pthread_join(threads[i], NULL);
+        if (pthread_join(threads[i], NULL) != 0) die("pthread_join");
 
     return 0;
 }

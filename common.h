@@ -39,6 +39,9 @@ void state_print(state_t *s);   /* trzeba trzymac mutex stanu! */
 
 void random_sleep(int min_ms, int max_ms);
 
+/* prosty helper - wypisuje blad i konczy program */
+void die(const char *msg);
+
 extern int debug_mode;
 extern int total_cars;
 

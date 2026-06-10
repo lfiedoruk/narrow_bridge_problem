@@ -73,3 +73,8 @@ void random_sleep(int min_ms, int max_ms) {
     ts.tv_nsec = (ms % 1000) * 1000000L;
     nanosleep(&ts, NULL);
 }
+
+void die(const char *msg) {
+    fprintf(stderr, "Blad: %s\n", msg);
+    exit(1);
+}
